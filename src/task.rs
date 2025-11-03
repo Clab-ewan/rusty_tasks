@@ -1,11 +1,9 @@
 use serde::{Deserialize, Serialize};
-use std::fs;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum TaskState {
-    Complete,
-    Waiting,
-    Removed,
+    Waiting = 1,
+    Complete = 0,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -39,13 +37,22 @@ impl TaskList {
         self.next_id += 1;
     }
 
-    pub fn list(&self, file_path: &str) {
-        let content: TaskList =
-            serde_json::from_str(&fs::read_to_string(file_path).unwrap()).unwrap();
-            println!("{:#?}", content);
+    pub fn list(&self) {
+        println!("{:#?}", self);
     }
 
-    pub fn done(&mut self) {}
-    pub fn remove(&mut self) {}
-    pub fn clear(&mut self) {}
+    pub fn done(&mut self, task_id: usize) {
+        let task: &mut Task = self.tasks.get_mut(task_id).unwrap();
+        task.state = TaskState::Complete;
+    }
+
+    pub fn remove(&mut self, task_id: usize) {
+        self.tasks.remove(task_id);
+    }
+
+    pub fn clear(&mut self) {
+        self.tasks.clear();
+        self.next_id = 0;
+    }
+
 }
